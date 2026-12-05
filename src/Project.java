@@ -35,9 +35,9 @@ public class Project {
     private boolean connectToDB() throws SQLException {
         Properties info = new Properties();
         // replace with your credentials
-        String username = "u274697";
-        String pass = "p274697";
-        String schema = "schema274697_project";
+        String username = "";
+        String pass = "";
+        String schema = "";
 
         info.put("user", username);
         info.put("password", pass);
