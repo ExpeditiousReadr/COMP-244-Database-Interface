@@ -332,16 +332,16 @@ public class Project {
     }
 
     // G. Add a project using known YYYY-MM-DD format and SQL CURDATE()
-    public void addProject(int orgNo, String description, String startingDate,
+    public boolean addProject(int orgNo, String description, String startingDate,
                            String endDate, String location, int nVolunteers) {
         if (startingDate == null || endDate == null ||
                 startingDate.trim().isEmpty() || endDate.trim().isEmpty()) {
             System.out.println("Error: startingDate and endDate are required (YYYY-MM-DD).");
-            return;
+            return false;
         }
         if (nVolunteers <= 0) {
             System.out.println("Error: Number of volunteers needed must be greater than 0.");
-            return;
+            return false;
         }
 
         Date start;
@@ -351,12 +351,12 @@ public class Project {
             end = Date.valueOf(endDate.trim());
         } catch (IllegalArgumentException e) {
             System.out.println("Error: Invalid date format. Expected YYYY-MM-DD.");
-            return;
+            return false;
         }
 
         if (end.before(start)) {
             System.out.println("Error: endDate (" + end + ") cannot be earlier than startingDate (" + start + ").");
-            return;
+            return false;
         }
 
         boolean previousAutoCommit = true;
@@ -369,12 +369,12 @@ public class Project {
             ResultSet dateRs = dateCheckStmt.executeQuery();
             if (dateRs.next() && dateRs.getBoolean("before_today")) {
                 System.out.println("Error: startingDate (" + start + ") cannot be earlier than today's date.");
-                return;
+                return false;
             }
 
             if (!organizationExists(orgNo)) {
                 System.out.println("Error: Organization number " + orgNo + " does not exist.");
-                return;
+                return false;
             }
 
             previousAutoCommit = conn.getAutoCommit();
@@ -387,6 +387,7 @@ public class Project {
             conn.commit();
             System.out.println("Project added successfully with projID = " + nextProjID +
                     " and hosted by organization " + orgNo + ".");
+
         } catch (SQLException e) {
             try {
                 if (conn != null) {
@@ -405,6 +406,7 @@ public class Project {
                 System.out.println("Error restoring auto-commit: " + autoCommitEx.getMessage());
             }
         }
+        return true;
     }
 
     private boolean organizationExists(int orgNo) throws SQLException {
@@ -509,8 +511,8 @@ public class Project {
         String futureStart = "2027-06-28";
         String futureEnd = "2027-06-28";
         String pastStart = Date.valueOf(LocalDate.now().minusDays(1)).toString();
-        app.addProject(10002, "Elon Musk's Birthday Party", futureStart, futureEnd, "Mars", 1000000);
-        app.addProject(1, "Invalid date project", pastStart, futureEnd, "Hall", 5);
+        boolean success = app.addProject(10002, "Elon Musk's Birthday Party", futureStart, futureEnd, "Mars", 1000000);
+        boolean success2 = app.addProject(1, "Invalid date project", pastStart, futureEnd, "Hall", 5);
 
         System.out.println("\n--- H. Exit Application ---");
         app.exitApplication();
